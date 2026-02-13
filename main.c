@@ -212,10 +212,14 @@ bool patchSysdmCpl(const char *fname, const char *fnameOut) {
     pattern1Loc = findPattern(data, pattern1, dataSize, pattern1Size);
     pattern2Loc = findPattern(data, pattern2, dataSize, pattern2Size);
 
-    if (pattern1Loc == NULL || pattern2Loc == NULL) {
-        printf("One (or more) patterns not found!\n");
+    if (pattern1Loc == NULL && pattern2Loc == NULL) {
+        printf("Patchable patterns not found!\n");
         printf("Is the file already patched?\n");
         return false;
+    }
+
+    if (pattern2Loc == NULL) {
+        printf("Second pattern not found - this is probably a Windows ME file\n");
     }
 
     // 2x Nop instruction at Pattern 1 + 0x14
@@ -223,10 +227,12 @@ bool patchSysdmCpl(const char *fname, const char *fnameOut) {
     write16(pattern1Loc, 0x14, 0x9090);
     printf("Pattern 1 bytes %04x patched with %04x\n", oldWord, 0x9090);
 
-    // 2x Nop instruction at Pattern 2 + 0x14
-    oldWord = read16(pattern2Loc, 0x14);
-    write16(pattern2Loc, 0x14, 0x9090);
-    printf("Pattern 2 bytes %04x patched with %04x\n", oldWord, 0x9090);
+    if (pattern2Loc != NULL) {
+        // 2x Nop instruction at Pattern 2 + 0x14
+        oldWord = read16(pattern2Loc, 0x14);
+        write16(pattern2Loc, 0x14, 0x9090);
+        printf("Pattern 2 bytes %04x patched with %04x\n", oldWord, 0x9090);
+    }
 
     result = openAndWriteWholeFile(fnameOut, data, dataSize);
 
