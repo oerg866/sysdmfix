@@ -1,0 +1,19 @@
+CC = wcc386
+AS = wasm
+LD = wlink
+CL = wcl386
+
+CFLAGS = -bt=nt -zq  -wx -za99 -D_WIN32 -5r
+LDFLAGS = SYSTEM NT
+
+OBJ = main.obj
+
+all : sysdmfix.exe
+
+
+sysdmfix.exe : $(OBJ)
+    $(LD) $(LDFLAGS) NAME sysdmfix.exe FILE {$(OBJ)}
+
+.c: decompress
+.c.obj : .AUTODEPEND
+        $(CC) $(CFLAGS) -fo=$@ $<
